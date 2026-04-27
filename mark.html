@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prezență Seminar Marketing</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --ink: #0f0f0f;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c8391a;
+    --accent2: #1a5fc8;
+    --gold: #b8922a;
+    --success: #1a7a3c;
+    --border: #0f0f0f;
+    --shadow: 3px 3px 0px #0f0f0f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--ink);
+  }
+  .app-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+  }
+  .app-header .sub {
+    font-size: 11px;
+    opacity: 0.6;
+    font-weight: 300;
+    margin-top: 2px;
+  }
+  .role-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+    transition: all 0.15s;
+  }
+  .role-badge:hover { background: transparent; color: var(--accent); }
+
+  /* ── STUDENT SCREEN ── */
+  .student-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 0;
+  }
+
+  .form-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .form-card-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 20px 24px;
+    text-align: center;
+  }
+  .form-card-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-style: italic;
+  }
+  .form-card-header p {
+    font-size: 12px;
+    opacity: 0.6;
+    margin-top: 4px;
+  }
+
+  .date-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 16px;
+    display: inline-block;
+    margin-top: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .form-body { padding: 28px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #555;
+  }
+  .field input, .field select {
+    border: 2px solid var(--border);
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus, .field select:focus {
+    background: white;
+    border-color: var(--accent2);
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230f0f0f' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  .btn-submit {
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--border);
+    padding: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .btn-submit:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px var(--ink);
+  }
+  .btn-submit:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px var(--ink);
+  }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--success);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .success-icon svg { width: 40px; height: 40px; }
+  .success-screen h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+  .success-screen p { color: #555; font-size: 14px; line-height: 1.6; }
+  .success-name {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 18px;
+    margin: 12px 0;
+    padding: 8px 20px;
+    border: 2px solid var(--border);
+    background: var(--cream);
+  }
+  .btn-back {
+    margin-top: 28px;
+    background: transparent;
+    border: 2px solid var(--border);
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { background: var(--ink); color: var(--paper); }
+
+  /* ── PROFESSOR SCREEN ── */
+  .prof-container {
+    flex: 1;
+    padding: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .prof-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .prof-toolbar h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    flex: 1;
+  }
+
+  .btn-sm {
+    background: var(--paper);
+    border: 2px solid var(--border);
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--border);
+    transition: all 0.15s;
+  }
+  .btn-sm:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0px var(--border); }
+  .btn-sm.danger { border-color: var(--accent); color: var(--accent); }
+  .btn-sm.danger:hover { background: var(--accent); color: white; }
+  .btn-sm.primary { background: var(--ink); color: var(--paper); }
+  .btn-sm.primary:hover { background: #333; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    border: 2px solid var(--border);
+    padding: 14px 16px;
+    background: white;
+    box-shadow: 2px 2px 0px var(--border);
+  }
+  .stat-box .num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    line-height: 1;
+  }
+  .stat-box .lbl { font-size: 11px; color: #666; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: var(--paper);
+    border: 2px solid var(--border);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.04em;
+  }
+  .filter-btn.active { background: var(--ink); color: var(--paper); }
+
+  .attendance-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid var(--border);
+    background: white;
+  }
+  .attendance-table th {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .attendance-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--cream);
+    font-size: 13px;
+  }
+  .attendance-table tr:nth-child(even) td { background: var(--paper); }
+  .attendance-table tr:hover td { background: #e8e0d0; }
+
+  .grupa-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border: 1.5px solid;
+  }
+  .grupa-fb1 { border-color: var(--accent2); color: var(--accent2); background: #e8f0fb; }
+  .grupa-fb2 { border-color: var(--success); color: var(--success); background: #e8f5ed; }
+  .grupa-cig1 { border-color: #7b1fa2; color: #7b1fa2; background: #f3e8f9; }
+  .grupa-cig2 { border-color: #e64a19; color: #e64a19; background: #fde8e0; }
+  .grupa-cig3 { border-color: #00695c; color: #00695c; background: #e0f2f1; }
+
+  .time-tag { color: #888; font-size: 11px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: #888;
+  }
+  .empty-state h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  /* ── QR SCREEN ── */
+  .qr-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    gap: 24px;
+  }
+  .qr-card {
+    background: white;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 32px;
+    text-align: center;
+    max-width: 380px;
+    width: 100%;
+  }
+  .qr-card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .qr-card p { font-size: 12px; color: #666; margin-bottom: 20px; }
+  #qrcode { display: flex; justify-content: center; margin: 16px 0; }
+  .qr-url {
+    font-size: 11px;
+    color: #888;
+    word-break: break-all;
+    background: var(--paper);
+    padding: 8px 12px;
+    border: 1px solid var(--cream);
+    margin-top: 12px;
+  }
+
+  /* ── PIN MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--paper);
+    border: 2px solid var(--border);
+    box-shadow: 6px 6px 0px var(--border);
+    padding: 32px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .modal p { font-size: 13px; color: #666; margin-bottom: 20px; }
+  .pin-input {
+    border: 2px solid var(--border);
+    padding: 12px;
+    font-size: 24px;
+    text-align: center;
+    letter-spacing: 0.3em;
+    width: 100%;
+    font-family: 'DM Serif Display', serif;
+    background: white;
+    outline: none;
+    margin-bottom: 16px;
+  }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns button { flex: 1; }
+  .error-msg { color: var(--accent); font-size: 12px; margin-top: -8px; margin-bottom: 12px; }
+
+  @media (max-width: 480px) {
+    .prof-toolbar { flex-direction: column; align-items: stretch; }
+    .attendance-table th:nth-child(4), .attendance-table td:nth-child(4) { display: none; }
+  }
+
+  /* Animations */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .form-card { animation: slideUp 0.3s ease; }
+  .success-icon { animation: slideUp 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- PIN MODAL -->
+<div class="modal-overlay" id="pinModal">
+  <div class="modal">
+    <h3>Acces Profesor</h3>
+    <p>Introduceți PIN-ul pentru a accesa panoul de control</p>
+    <input type="password" class="pin-input" id="pinInput" maxlength="4" placeholder="••••">
+    <p class="error-msg" id="pinError" style="display:none">PIN incorect. Încearcă din nou.</p>
+    <div class="modal-btns">
+      <button class="btn-sm" onclick="closeModal()">Anulează</button>
+      <button class="btn-sm primary" onclick="checkPin()">Intră</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: STUDENT -->
+<div class="screen active" id="screen-student">
+  <div class="app-header">
+    <div>
+      <h1>Seminar Marketing</h1>
+      <div class="sub">Universitatea din Oradea · An I · 2025/2026</div>
+    </div>
+    <div class="role-badge" onclick="openPinModal()">Prof ⚙</div>
+  </div>
+
+  <div class="student-container">
+    <div class="form-card">
+      <div class="form-card-header">
+        <h2>Înregistrare Prezență</h2>
+        <p>Completează datele tale pentru a confirma prezența</p>
+        <div class="date-badge" id="currentDateBadge">—</div>
+      </div>
+      <div class="form-body">
+        <div class="field">
+          <label>Nume și Prenume</label>
+          <input type="text" id="studentName" placeholder="ex: Popescu Ion" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label>Specializarea</label>
+          <select id="studentSpec" onchange="updateGrupe()">
+            <option value="">— Selectează specializarea —</option>
+            <option value="FB">Finanțe-Bănci (FB)</option>
+            <option value="CIG">Contabilitate și Informatică de Gestiune (CIG)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Grupa de Seminar</label>
+          <select id="studentGrupa" disabled>
+            <option value="">— Selectează mai întâi specializarea —</option>
+          </select>
+        </div>
+        <button class="btn-submit" id="submitBtn" onclick="submitPrezenta()" disabled>
+          ✓ Confirm Prezența
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: SUCCESS -->
+<div class="screen" id="screen-success">
+  <div class="app-header">
+    <div>
+      <h1>Seminar Marketing</h1>
+      <div class="sub">Universitatea din Oradea · An I · 2025/2026</div>
+    </div>
+  </div>
+  <div class="success-screen">
+    <div class="success-icon">
+      <svg viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="8,20 16,28 32,12"/>
+      </svg>
+    </div>
+    <h2>Prezență Confirmată!</h2>
+    <p>Ai fost înregistrat cu succes la seminarul de astăzi.</p>
+    <div class="success-name" id="successName">—</div>
+    <p style="font-size:13px;color:#666">Grupa: <strong id="successGrupa">—</strong> · <span id="successDate">—</span></p>
+    <button class="btn-back" onclick="goBack()">← Înapoi</button>
+  </div>
+</div>
+
+<!-- SCREEN: PROFESSOR -->
+<div class="screen" id="screen-prof">
+  <div class="app-header">
+    <div>
+      <h1>Panou Profesor</h1>
+      <div class="sub">Evidență Prezențe Seminar Marketing</div>
+    </div>
+    <div class="role-badge" onclick="showScreen('student')">← Student</div>
+  </div>
+
+  <div class="prof-container">
+    <div class="prof-toolbar">
+      <h2>Prezențe Înregistrate</h2>
+      <button class="btn-sm" onclick="showQR()">📱 QR Code</button>
+      <button class="btn-sm primary" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn-sm danger" onclick="clearAll()">✕ Șterge Tot</button>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="filter-row" id="filterRow">
+      <button class="filter-btn active" onclick="filterBy('toate')" id="f-toate">Toate</button>
+      <button class="filter-btn" onclick="filterBy('FB-Gr.1')" id="f-FB-Gr.1">FB Gr.1</button>
+      <button class="filter-btn" onclick="filterBy('FB-Gr.2')" id="f-FB-Gr.2">FB Gr.2</button>
+      <button class="filter-btn" onclick="filterBy('CIG-Gr.1')" id="f-CIG-Gr.1">CIG Gr.1</button>
+      <button class="filter-btn" onclick="filterBy('CIG-Gr.2')" id="f-CIG-Gr.2">CIG Gr.2</button>
+      <button class="filter-btn" onclick="filterBy('CIG-Gr.3')" id="f-CIG-Gr.3">CIG Gr.3</button>
+    </div>
+
+    <table class="attendance-table" id="attendanceTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nume și Prenume</th>
+          <th>Specializare</th>
+          <th>Grupa</th>
+          <th>Ora</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody id="attendanceBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <h3>Nicio prezență înregistrată</h3>
+      <p>Studenții vor apărea aici după ce scanează QR-ul și se înregistrează.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: QR -->
+<div class="screen" id="screen-qr">
+  <div class="app-header">
+    <div>
+      <h1>QR Code Prezență</h1>
+      <div class="sub">Afișează-l studenților la seminar</div>
+    </div>
+    <div class="role-badge" onclick="showScreen('prof')">← Înapoi</div>
+  </div>
+  <div class="qr-container">
+    <div class="qr-card">
+      <h2>Scanează pentru Prezență</h2>
+      <p>Seminar Marketing · Universitatea din Oradea</p>
+      <div id="qrcode"></div>
+      <div class="qr-url" id="qrUrl"></div>
+    </div>
+    <button class="btn-sm primary" onclick="window.print()">🖨 Printează QR</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+const PIN = "1234"; // Schimbă PIN-ul profesorului
+let currentFilter = 'toate';
+let entries = JSON.parse(localStorage.getItem('seminar_prezenta') || '[]');
+
+// ── GRUPE ──
+const GRUPE = {
+  FB:  ['FB Gr.1', 'FB Gr.2'],
+  CIG: ['CIG Gr.1', 'CIG Gr.2', 'CIG Gr.3'],
+};
+
+const GRUPA_MAP = {
+  'FB Gr.1':  'FB-Gr.1',
+  'FB Gr.2':  'FB-Gr.2',
+  'CIG Gr.1': 'CIG-Gr.1',
+  'CIG Gr.2': 'CIG-Gr.2',
+  'CIG Gr.3': 'CIG-Gr.3',
+};
+
+// ── DATE ──
+function getToday() {
+  return new Date().toLocaleDateString('ro-RO', {
+    weekday:'long', day:'numeric', month:'long', year:'numeric'
+  });
+}
+function getTodayShort() {
+  return new Date().toLocaleDateString('ro-RO');
+}
+function getTime() {
+  return new Date().toLocaleTimeString('ro-RO', {hour:'2-digit', minute:'2-digit'});
+}
+
+// ── SCREENS ──
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (name === 'prof') renderTable();
+  if (name === 'qr') generateQR();
+}
+
+// ── PIN MODAL ──
+function openPinModal() {
+  document.getElementById('pinModal').classList.add('show');
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinError').style.display = 'none';
+  setTimeout(() => document.getElementById('pinInput').focus(), 100);
+}
+function closeModal() {
+  document.getElementById('pinModal').classList.remove('show');
+}
+function checkPin() {
+  const pin = document.getElementById('pinInput').value;
+  if (pin === PIN) {
+    closeModal();
+    showScreen('prof');
+  } else {
+    document.getElementById('pinError').style.display = 'block';
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinInput').focus();
+  }
+}
+document.getElementById('pinInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkPin();
+});
+
+// ── FORM ──
+function updateGrupe() {
+  const spec = document.getElementById('studentSpec').value;
+  const grupaSelect = document.getElementById('studentGrupa');
+  grupaSelect.innerHTML = '';
+  if (!spec) {
+    grupaSelect.innerHTML = '<option value="">— Selectează mai întâi specializarea —</option>';
+    grupaSelect.disabled = true;
+  } else {
+    grupaSelect.innerHTML = '<option value="">— Selectează grupa —</option>';
+    GRUPE[spec].forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g;
+      opt.textContent = g;
+      grupaSelect.appendChild(opt);
+    });
+    grupaSelect.disabled = false;
+  }
+  checkForm();
+}
+
+function checkForm() {
+  const name = document.getElementById('studentName').value.trim();
+  const spec = document.getElementById('studentSpec').value;
+  const grupa = document.getElementById('studentGrupa').value;
+  document.getElementById('submitBtn').disabled = !(name.length >= 3 && spec && grupa);
+}
+
+document.getElementById('studentName').addEventListener('input', checkForm);
+document.getElementById('studentGrupa').addEventListener('change', checkForm);
+
+function submitPrezenta() {
+  const name = document.getElementById('studentName').value.trim();
+  const spec = document.getElementById('studentSpec').value;
+  const grupa = document.getElementById('studentGrupa').value;
+
+  if (!name || !spec || !grupa) return;
+
+  // Check duplicate for today
+  const today = getTodayShort();
+  const dup = entries.find(e => 
+    e.name.toLowerCase() === name.toLowerCase() && 
+    e.date === today
+  );
+  if (dup) {
+    alert(`${name} a fost deja înregistrat astăzi!`);
+    return;
+  }
+
+  const entry = {
+    id: Date.now(),
+    name,
+    spec,
+    grupa: GRUPA_MAP[grupa] || grupa,
+    grupaFull: grupa,
+    time: getTime(),
+    date: today,
+  };
+
+  entries.push(entry);
+  localStorage.setItem('seminar_prezenta', JSON.stringify(entries));
+
+  // Show success
+  document.getElementById('successName').textContent = name;
+  document.getElementById('successGrupa').textContent = grupa;
+  document.getElementById('successDate').textContent = getToday();
+  showScreen('success');
+
+  // Reset form
+  document.getElementById('studentName').value = '';
+  document.getElementById('studentSpec').value = '';
+  document.getElementById('studentGrupa').innerHTML = '<option value="">— Selectează mai întâi specializarea —</option>';
+  document.getElementById('studentGrupa').disabled = true;
+  document.getElementById('submitBtn').disabled = true;
+}
+
+function goBack() { showScreen('student'); }
+
+// ── TABLE ──
+function renderTable() {
+  const tbody = document.getElementById('attendanceBody');
+  const empty = document.getElementById('emptyState');
+  tbody.innerHTML = '';
+
+  let filtered = currentFilter === 'toate' ? entries : entries.filter(e => e.grupa === currentFilter);
+  filtered = [...filtered].reverse();
+
+  if (filtered.length === 0) {
+    document.getElementById('attendanceTable').style.display = 'none';
+    empty.style.display = 'block';
+  } else {
+    document.getElementById('attendanceTable').style.display = 'table';
+    empty.style.display = 'none';
+    filtered.forEach((e, i) => {
+      const tr = document.createElement('tr');
+      const tagClass = 'grupa-' + e.grupa.toLowerCase().replace('.','').replace('-','');
+      tr.innerHTML = `
+        <td>${filtered.length - i}</td>
+        <td><strong>${e.name}</strong></td>
+        <td>${e.spec}</td>
+        <td><span class="grupa-tag ${tagClass}">${e.grupa}</span></td>
+        <td class="time-tag">${e.time}</td>
+        <td class="time-tag">${e.date}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Stats
+  renderStats();
+}
+
+function renderStats() {
+  const statsRow = document.getElementById('statsRow');
+  const total = entries.length;
+  const today = getTodayShort();
+  const todayCount = entries.filter(e => e.date === today).length;
+
+  const grupeCounts = {};
+  entries.filter(e => e.date === today).forEach(e => {
+    grupeCounts[e.grupa] = (grupeCounts[e.grupa] || 0) + 1;
+  });
+
+  let html = `
+    <div class="stat-box"><div class="num">${todayCount}</div><div class="lbl">Azi</div></div>
+    <div class="stat-box"><div class="num">${total}</div><div class="lbl">Total</div></div>
+  `;
+  ['FB-Gr.1','FB-Gr.2','CIG-Gr.1','CIG-Gr.2','CIG-Gr.3'].forEach(g => {
+    html += `<div class="stat-box"><div class="num">${grupeCounts[g]||0}</div><div class="lbl">${g}</div></div>`;
+  });
+  statsRow.innerHTML = html;
+}
+
+function filterBy(grupa) {
+  currentFilter = grupa;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('f-' + grupa)?.classList.add('active');
+  renderTable();
+}
+
+// ── EXPORT ──
+function exportCSV() {
+  if (entries.length === 0) { alert('Nicio prezență de exportat!'); return; }
+  const rows = [['Nr','Nume','Specializare','Grupa','Ora','Data']];
+  [...entries].reverse().forEach((e,i) => {
+    rows.push([i+1, e.name, e.spec, e.grupa, e.time, e.date]);
+  });
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `prezenta_seminar_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+function clearAll() {
+  if (confirm('Ești sigur că vrei să ștergi TOATE prezențele? Această acțiune nu poate fi anulată!')) {
+    entries = [];
+    localStorage.setItem('seminar_prezenta', '[]');
+    renderTable();
+  }
+}
+
+// ── QR ──
+function generateQR() {
+  const qrDiv = document.getElementById('qrcode');
+  qrDiv.innerHTML = '';
+  const url = window.location.href.split('?')[0];
+  document.getElementById('qrUrl').textContent = url;
+  new QRCode(qrDiv, {
+    text: url,
+    width: 220,
+    height: 220,
+    colorDark: "#0f0f0f",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+function showQR() { showScreen('qr'); }
+
+// ── INIT ──
+document.getElementById('currentDateBadge').textContent = getToday();
+</script>
+</body>
+</html>
